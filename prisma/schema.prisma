@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PurchaseTier {
+  pro
+
+  @@map("purchase_tier")
+}
+
+enum PurchaseStatus {
+  completed
+  partially_refunded
+  refunded
+
+  @@map("purchase_status")
+}
+
+model User {
+  id             String     @id @db.Text
+  email          String     @unique @db.VarChar(255)
+  emailVerified  Boolean    @default(false) @map("email_verified")
+  name           String?    @db.Text
+  image          String?    @db.Text
+  githubUsername String?    @map("github_username") @db.Text
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime   @default(now()) @map("updated_at") @db.Timestamp(6)
+  purchases      Purchase[]
+
+  @@map("users")
+}
+
+model Purchase {
+  id                      String         @id @default(uuid()) @db.Text
+  userId                  String         @map("user_id") @db.Text
+  stripeCheckoutSessionId String         @unique @map("stripe_checkout_session_id") @db.Text
+  stripeCustomerId        String?        @map("stripe_customer_id") @db.Text
+  stripePaymentIntentId   String?        @map("stripe_payment_intent_id") @db.Text
+  tier                    PurchaseTier
+  status                  PurchaseStatus @default(completed)
+  githubAccessGranted     Boolean        @default(false) @map("github_access_granted")
+  githubInvitationId      String?        @map("github_invitation_id") @db.Text
+  amount                  Int
+  currency                String         @default("usd") @db.Text
+  purchasedAt             DateTime       @default(now()) @map("purchased_at") @db.Timestamp(6)
+  createdAt               DateTime       @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt               DateTime       @default(now()) @map("updated_at") @db.Timestamp(6)
+  user                    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("purchases")
+}
