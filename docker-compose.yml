@@ -1,0 +1,15 @@
+services:
+  postgres-payment-flow:
+    image: postgres:17-alpine
+    container_name: payment-flow
+    restart: always
+    ports:
+      - '5436:5432'
+    environment:
+      POSTGRES_USER: paymentflowusr
+      POSTGRES_PASSWORD: pgabc123
+      POSTGRES_DB: paymentflow
+    volumes:
+      - postgres-payment-flow-data:/var/lib/postgresql/data
+volumes:
+  postgres-payment-flow-data:
