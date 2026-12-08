@@ -27,3 +27,40 @@ export const stripe = new Proxy({} as Stripe, {
     return Reflect.get(getStripe(), prop);
   },
 });
+
+export async function createOneTimeCheckoutSession(params: {
+  priceId: string;
+  successUrl: string;
+  cancelUrl: string;
+  metadata: Record<string, string>;
+  customerEmail?: string;
+  couponId?: string;
+}) {
+  const client = getStripe();
+
+  const session = await client.checkout.sessions.create({
+    mode: 'payment', // one time payment != from subscription
+    line_items: [{ price: params.priceId, quantity: 1 }],
+    /* 
+      success_url is the endpoint in my api to use a a callback to stripe's webhook.
+      It is meant to resume the flow in my app after a successful payment.
+    */
+    success_url: params.successUrl,
+    cancel_url: params.cancelUrl,
+    metadata: params.metadata,
+    ...(params.customerEmail && {
+      customer_email: params.customerEmail,
+    }),
+    ...(params.couponId
+      ? { discounts: [{ coupon: params.couponId }] }
+      : { allow_promotion_codes: true }),
+  });
+
+  return session;
+}
+
+export async function retrieveCheckoutSession(sessionId: string) {
+  const client = getStripe();
+  const stripeSession = await client.checkout.sessions.retrieve(sessionId);
+  return stripeSession;
+}
