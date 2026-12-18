@@ -64,3 +64,15 @@ export async function retrieveCheckoutSession(sessionId: string) {
   const stripeSession = await client.checkout.sessions.retrieve(sessionId);
   return stripeSession;
 }
+
+export async function constructWebhookEvent(
+  payload: string | Buffer,
+  signature: string,
+) {
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    throw new Error('STRIPE_WEBHOOK_SECRET is not set');
+  }
+  const client = getStripe();
+  return client.webhooks.constructEventAsync(payload, signature, webhookSecret);
+}

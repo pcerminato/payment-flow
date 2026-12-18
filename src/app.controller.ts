@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Param, Headers } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Param,
+  Headers,
+  Body,
+  Query,
+} from '@nestjs/common';
 import { AppService } from './app.service';
 
 @Controller()
@@ -17,12 +25,16 @@ export class AppController {
   createOneTimeCheckoutSession() {
     return this.appService.createOneTimeCheckoutSession();
   }
-  @Post('api/purchases/claim')
-  claimPurchase(
-    @Param('session_id') sessionId: string,
-    @Headers('x-user-id') userId: string,
+  @Get('api/purchases/claim')
+  claimPurchase(@Query('session_id') sessionId: string) {
+    /* For simplicity, I skip auth */
+    return this.appService.claimPurchase({ sessionId });
+  }
+  @Post('/api/payments/webhook')
+  webhooksHandler(
+    @Body() body,
+    @Headers('stripe-signature') signature: string,
   ) {
-    /* For simplicity, I skip auth verification */
-    return this.appService.claimPurchase({ sessionId, userId });
+    return this.appService.webhooksHandler({ body, signature });
   }
 }
