@@ -21,4 +21,8 @@ export class PurchasedActivities {
       `Send purchase confirmation email to ${email} for order ${session}`,
     );
   }
+  async sendFollowUpEmail(email: string) {
+    /* fake email sending */
+    this.logger.log(`Send follow up email to ${email}`);
+  }
 }
